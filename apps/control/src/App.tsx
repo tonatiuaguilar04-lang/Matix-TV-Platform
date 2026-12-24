@@ -1,4 +1,4 @@
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {io} from "socket.io-client";
 import {Activity,AudioLines,BarChart3,CalendarDays,Camera,Clapperboard,Cloud,Command,Database,FileVideo,Gauge,LayoutDashboard,LifeBuoy,Radio,Settings,ShieldCheck,Trophy,Users,Wifi,Play,Pause,RotateCcw,Plus,Flag,Trash2} from "lucide-react";
 type Ev={id:number;kind:string;team:string;minute:string;detail:string};
@@ -11,10 +11,9 @@ export default function App(){
  const [realtimeConnected,setRealtimeConnected]=useState(false);
  const [m,setM]=useState<Match>(()=>{try{return {...initial,...JSON.parse(localStorage.getItem("matix-tv-match")||"{}"),running:false}}catch{return initial}});
  const [player,setPlayer]=useState(""); const [team,setTeam]=useState("LOCAL");
- useEffect(()=>{localStorage.setItem("matix-tv-match",JSON.stringify({...m,running:false}))},[m]);
- useEffect(()=>{const socket=io(import.meta.env.VITE_API_URL||"http://127.0.0.1:3001",{transports:["websocket","polling"],reconnection:true});socket.on("connect",()=>socket.emit("scoreboard:update",m));return()=>socket.disconnect()},[]);
- useEffect(()=>{const socket=io(import.meta.env.VITE_API_URL||"http://127.0.0.1:3001",{transports:["websocket","polling"],reconnection:true});socket.emit("scoreboard:update",m);return()=>socket.disconnect()},[m]);
- useEffect(()=>{const socket=io(import.meta.env.VITE_API_URL||"http://127.0.0.1:3001",{transports:["websocket","polling"],reconnection:true});socket.on("connect",()=>setRealtimeConnected(true));socket.on("disconnect",()=>setRealtimeConnected(false));return()=>{socket.disconnect();setRealtimeConnected(false)}},[]);
+ const socketRef=useRef<ReturnType<typeof io>|null>(null); const matchRef=useRef(m);
+ useEffect(()=>{localStorage.setItem("matix-tv-match",JSON.stringify({...m,running:false}));matchRef.current=m;socketRef.current?.emit("scoreboard:update",m)},[m]);
+ useEffect(()=>{const socket=io(import.meta.env.VITE_API_URL||"http://127.0.0.1:3001",{transports:["websocket","polling"],reconnection:true});socketRef.current=socket;socket.on("connect",()=>{setRealtimeConnected(true);socket.emit("scoreboard:update",matchRef.current)});socket.on("disconnect",()=>setRealtimeConnected(false));return()=>{socket.disconnect();socketRef.current=null;setRealtimeConnected(false)}},[]);
  useEffect(()=>{if(!m.running)return;const id=window.setInterval(()=>setM(x=>x.seconds+1>=x.length*60?({...x,seconds:x.length*60,running:false}):({...x,seconds:x.seconds+1})),1000);return()=>window.clearInterval(id)},[m.running]);
  const patch=(p:Partial<Match>)=>setM(x=>({...x,...p}));
  const addGoal=(t:string)=>{setM(x=>({...x,hs:x.hs+(t==="LOCAL"?1:0),as:x.as+(t==="VISITANTE"?1:0),events:[{id:Date.now(),kind:"GOL",team:t,minute:String(Math.floor(x.seconds/60)+1),detail:player?"Dorsal "+player:"Sin goleador"},...x.events]}));setPlayer("")};

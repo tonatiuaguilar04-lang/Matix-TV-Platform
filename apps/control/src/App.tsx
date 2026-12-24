@@ -10,7 +10,7 @@ export default function App(){
  const [m,setM]=useState<Match>(()=>{try{return {...initial,...JSON.parse(localStorage.getItem("matix-tv-match")||"{}"),running:false}}catch{return initial}});
  const [player,setPlayer]=useState(""); const [team,setTeam]=useState("LOCAL");
  useEffect(()=>{localStorage.setItem("matix-tv-match",JSON.stringify({...m,running:false}))},[m]);
- useEffect(()=>{if(!m.running)return;const id=window.setInterval(()=>setM(x=>({...x,seconds:x.seconds+1})),1000);return()=>window.clearInterval(id)},[m.running]);
+ useEffect(()=>{if(!m.running)return;const id=window.setInterval(()=>setM(x=>x.seconds+1>=x.length*60?({...x,seconds:x.length*60,running:false}):({...x,seconds:x.seconds+1})),1000);return()=>window.clearInterval(id)},[m.running]);
  const patch=(p:Partial<Match>)=>setM(x=>({...x,...p}));
  const addGoal=(t:string)=>{setM(x=>({...x,hs:x.hs+(t==="LOCAL"?1:0),as:x.as+(t==="VISITANTE"?1:0),events:[{id:Date.now(),kind:"GOL",team:t,minute:String(Math.floor(x.seconds/60)+1),detail:player?"Dorsal "+player:"Sin goleador"},...x.events]}));setPlayer("")};
  const addCard=(kind:string)=>{setM(x=>({...x,events:[{id:Date.now(),kind,team,minute:String(Math.floor(x.seconds/60)+1),detail:player?"Jugador #"+player:"Jugador sin identificar"},...x.events]}));setPlayer("")};

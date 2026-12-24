@@ -24,6 +24,10 @@ MATIX TV es una plataforma web local-first para producción deportiva de fútbol
 
 MATIX TV Control se abre en Google Chrome. Durante desarrollo, el panel Vite se sirve en `http://localhost:5173`; la salida Broadcast se sirve en `http://localhost:5174`. En la instalación local final, el acceso previsto será `http://localhost`. No abras los archivos HTML directamente desde el explorador (`file://`): utiliza el servidor local.
 
+## Inicio rápido en Windows
+
+Con Node.js 20.11 o superior instalado, descarga el repositorio, extrae la carpeta y ejecuta `start-matix-windows.bat`. El script instala dependencias si hace falta, inicia API, Broadcast y Control en ventanas separadas y abre automáticamente Google Chrome en `http://localhost:5173`. No cierres las ventanas de los servicios mientras uses MATIX TV.
+
 ## Inicio de desarrollo
 
 1. Copiar `.env.example` a `.env` y cambiar las credenciales locales.

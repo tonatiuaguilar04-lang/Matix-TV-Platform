@@ -1,0 +1,15 @@
+{
+  "name": "matix-tv-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plataforma integral de producción deportiva MATIX TV",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev:control": "npm run dev --workspace @matix-tv/control",
+    "dev:broadcast": "npm run dev --workspace @matix-tv/broadcast",
+    "dev:api": "npm run start:dev --workspace @matix-tv/api",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "engines": { "node": ">=20.11.0", "npm": ">=10.2.0" }
+}

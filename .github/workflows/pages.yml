@@ -1,0 +1,52 @@
+name: MATIX TV - Publicar panel web
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "apps/control/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar dependencias
+        run: npm install
+      - name: Compilar panel de control
+        run: npm run build --workspace @matix-tv/control
+      - name: Preparar GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Cargar sitio compilado
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/control/dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

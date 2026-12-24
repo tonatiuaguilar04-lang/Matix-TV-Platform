@@ -26,13 +26,13 @@ if not exist "node_modules" (
   )
 )
 echo Iniciando API local...
-start "MATIX TV - API" cmd /k "cd /d "%~dp0" && npm run dev:api"
+start "MATIX TV - API" /D "%~dp0" cmd /k "npm run dev:api"
 timeout /t 3 /nobreak >nul
 echo Iniciando salida Broadcast...
-start "MATIX TV - BROADCAST" cmd /k "cd /d "%~dp0" && npm run dev:broadcast"
+start "MATIX TV - BROADCAST" /D "%~dp0" cmd /k "npm run dev:broadcast"
 timeout /t 2 /nobreak >nul
 echo Iniciando panel Control...
-start "MATIX TV - CONTROL" cmd /k "cd /d "%~dp0" && npm run dev:control"
+start "MATIX TV - CONTROL" /D "%~dp0" cmd /k "npm run dev:control"
 timeout /t 5 /nobreak >nul
 if exist "%ProgramFiles%\Google\Chrome\Application\chrome.exe" (
   start "" "%ProgramFiles%\Google\Chrome\Application\chrome.exe" "http://localhost:5173"

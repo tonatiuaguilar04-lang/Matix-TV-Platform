@@ -20,6 +20,10 @@ MATIX TV es una plataforma web local-first para producción deportiva de fútbol
 - npm 10.2 o superior.
 - Docker Desktop o Docker Engine para PostgreSQL local.
 
+## Navegador principal: Google Chrome
+
+MATIX TV Control se abre en Google Chrome. Durante desarrollo, el panel Vite se sirve en `http://localhost:5173`; la salida Broadcast se sirve en `http://localhost:5174`. En la instalación local final, el acceso previsto será `http://localhost`. No abras los archivos HTML directamente desde el explorador (`file://`): utiliza el servidor local.
+
 ## Inicio de desarrollo
 
 1. Copiar `.env.example` a `.env` y cambiar las credenciales locales.

@@ -31,6 +31,8 @@ MATIX TV Control se abre en Google Chrome. Durante desarrollo, el panel Vite se 
 3. Iniciar PostgreSQL: `docker compose -f infra/docker-compose.yml up -d`.
 4. Iniciar panel Control: `npm run dev:control`.
 5. Iniciar salida Broadcast: `npm run dev:broadcast`.
+
+El panel Control se abre en Chrome en `http://localhost:5173` y la salida gráfica limpia en `http://localhost:5174`. Ambos se conectan al API local mediante Socket.IO en el puerto `3001`. En OBS Studio o PRISM Desktop, agrega la URL de Broadcast como fuente de navegador. Mantén los tres servicios activos durante la producción.
 6. Iniciar API: `npm run dev:api`.
 
 Los comandos anteriores son la configuración objetivo de desarrollo; cada servicio debe validarse al completar su implementación.

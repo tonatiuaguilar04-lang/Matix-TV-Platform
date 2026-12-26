@@ -23,16 +23,40 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Descargar código
+      - name: Descargar código de producción
         uses: actions/checkout@v4
+      - name: Descargar versión de pruebas
+        uses: actions/checkout@v4
+        with:
+          ref: feature/broadcast-local-sync
+          path: preview-src
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Instalar dependencias
+      - name: Instalar dependencias de producción
         run: npm install
-      - name: Compilar panel de control
+      - name: Compilar panel publicado
         run: npm run build --workspace @matix-tv/control
+      - name: Instalar dependencias de pruebas
+        working-directory: preview-src
+        run: npm install
+      - name: Configurar rutas de la vista previa
+        working-directory: preview-src
+        run: |
+          sed -i 's|base: "/Matix-TV-Platform/"|base: "/Matix-TV-Platform/pruebas/"|' apps/control/vite.config.ts
+          sed -i 's|/Matix-TV-Platform/broadcast/|/Matix-TV-Platform/pruebas/broadcast/|' apps/broadcast/vite.config.js
+      - name: Compilar panel de pruebas
+        working-directory: preview-src
+        run: npm run build --workspace @matix-tv/control
+      - name: Compilar transmisión de pruebas
+        working-directory: preview-src
+        run: npm run build --workspace @matix-tv/broadcast
+      - name: Integrar vista de pruebas sin reemplazar producción
+        run: |
+          mkdir -p apps/control/dist/pruebas/broadcast
+          cp -R preview-src/apps/control/dist/. apps/control/dist/pruebas/
+          cp -R preview-src/apps/broadcast/dist/. apps/control/dist/pruebas/broadcast/
       - name: Preparar GitHub Pages
         uses: actions/configure-pages@v5
       - name: Cargar sitio compilado

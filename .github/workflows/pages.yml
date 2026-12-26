@@ -75,3 +75,5 @@ jobs:
       - name: Publicar en GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+# Refresh preview for the goal graphic package.

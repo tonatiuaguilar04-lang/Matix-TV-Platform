@@ -1,4 +1,3 @@
-import { io } from "socket.io-client";
 import "./style.css";
 
 const root=document.querySelector("#root");
@@ -15,13 +14,22 @@ root.innerHTML=`
  </div>`;
 const $=id=>document.getElementById(id);
 const fmt=s=>String(Math.floor(Number(s||0)/60)).padStart(2,"0")+":"+String(Number(s||0)%60).padStart(2,"0");
-const socket=io(import.meta.env.VITE_API_URL||"http://127.0.0.1:3001",{transports:["websocket","polling"],reconnection:true});
-socket.on("connect",()=>{$("connection").classList.add("connected");$("connection").textContent="● MATIX TV CONECTADO";});
-socket.on("disconnect",()=>{$("connection").classList.remove("connected");$("connection").textContent="● SIN CONEXIÓN CON CONTROL";});
-socket.on("scoreboard:state",m=>{
+function applyMatch(m){
  if(!m)return;
  $("home").textContent=m.home||"LOCAL";$("away").textContent=m.away||"VISITANTE";
  $("hs").textContent=String(m.hs??0);$("as").textContent=String(m.as??0);
  $("clock").textContent=fmt(m.seconds);
  $("period").textContent=m.period===1?"1T":m.period===2?"2T":String(m.period)+"P";
+ $("connection").classList.add("connected");
+ $("connection").textContent="● MATIX TV · SINCRONIZADO";
+}
+try{
+ const channel=new BroadcastChannel("matix-tv-match");
+ channel.onmessage=event=>applyMatch(event.data);
+}catch{}
+window.addEventListener("storage",event=>{
+ if(event.key==="matix-tv-match"&&event.newValue){
+  try{applyMatch(JSON.parse(event.newValue))}catch{}
+ }
 });
+try{const saved=localStorage.getItem("matix-tv-match");if(saved)applyMatch(JSON.parse(saved));}catch{}

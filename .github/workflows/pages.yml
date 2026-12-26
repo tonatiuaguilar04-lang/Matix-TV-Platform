@@ -1,4 +1,5 @@
 name: MATIX TV - Publicar panel web
+# Rebuild preview when the feature branch changes
 
 on:
   push:

@@ -5,6 +5,7 @@ on:
     branches: [develop]
     paths:
       - "apps/control/**"
+      - "apps/broadcast/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/pages.yml"
@@ -33,6 +34,10 @@ jobs:
         run: npm install
       - name: Compilar panel de control
         run: npm run build --workspace @matix-tv/control
+      - name: Compilar vista televisiva
+        run: npm run build --workspace @matix-tv/broadcast
+      - name: Integrar vista televisiva al sitio
+        run: mkdir -p apps/control/dist/broadcast && cp -R apps/broadcast/dist/. apps/control/dist/broadcast/
       - name: Preparar GitHub Pages
         uses: actions/configure-pages@v5
       - name: Cargar sitio compilado

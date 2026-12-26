@@ -15,6 +15,7 @@ root.innerHTML=`
    <div class="match-state"><span id="period">1T</span><span class="state-label" id="state">EN VIVO</span></div>
   </section>
   <div class="clock-panel"><span class="clock-label">TIEMPO DE JUEGO</span><strong class="clock" id="clock">00:00</strong></div>
+  <section class="goal-graphic" id="goal-graphic" hidden><div class="goal-kicker">MATIX TV · GOL</div><div class="goal-main"><strong>GOOOL</strong><span id="goal-team">LOCAL</span></div><div class="goal-meta"><b id="goal-score">0 — 0</b><span id="goal-detail">SIN GOLEADOR</span><time id="goal-minute">0 min</time></div></section>
   <section class="stats-panel" id="stats-panel" hidden>
    <div class="stats-title"><span>ESTADÍSTICAS DEL PARTIDO</span><i>MATIX DATA</i></div>
    <div class="stats-grid">
@@ -27,6 +28,7 @@ root.innerHTML=`
   <div class="connection" id="connection"><i></i> ESPERANDO PANEL DE CONTROL</div>
  </div>`;
 const $=id=>document.getElementById(id);
+const eventsForGoal=m=>(Array.isArray(m.events)?m.events:[]).find(e=>e.kind==="GOL")||null;
 const fmt=s=>String(Math.floor(Number(s||0)/60)).padStart(2,"0")+":"+String(Number(s||0)%60).padStart(2,"0");
 function applyMatch(m){
  if(!m)return;
@@ -37,6 +39,9 @@ function applyMatch(m){
  $("period").textContent=m.period===1?"1T":m.period===2?"2T":String(m.period)+"P";
  $("state").textContent=m.running?"EN VIVO":"PAUSA";
  $("stats-panel").hidden=!m.showStats;
+ const latestGoal=eventsForGoal(m);
+ $("goal-graphic").hidden=!(m.showGoal&&latestGoal);
+ if(latestGoal){$("goal-team").textContent=latestGoal.team==="LOCAL"?(m.home||"LOCAL"):(m.away||"VISITANTE");$("goal-score").textContent=String(m.hs??0)+" — "+String(m.as??0);$("goal-detail").textContent=latestGoal.detail||"GOLEADOR";$("goal-minute").textContent=String(latestGoal.minute||"0")+" min";}
  $("events-panel").hidden=!m.showEvents;
  const events=Array.isArray(m.events)?m.events:[];
  $("events-list").innerHTML=events.length?events.slice(0,5).map(e=>"<div class=\"broadcast-event\"><b>"+String(e.kind||"EVENTO")+"</b><span>"+String(e.team||"")+" · "+String(e.detail||"")+"</span><time>"+String(e.minute||"")+"'</time></div>").join(""):"<div class=\"broadcast-event\">SIN EVENTOS REGISTRADOS</div>";

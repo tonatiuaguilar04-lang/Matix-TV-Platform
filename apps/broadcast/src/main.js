@@ -15,7 +15,7 @@ root.innerHTML=`
    <div class="match-state"><span id="period">1T</span><span class="state-label" id="state">EN VIVO</span></div>
   </section>
   <div class="clock-panel"><span class="clock-label">TIEMPO DE JUEGO</span><strong class="clock" id="clock">00:00</strong></div>
-  <section class="stats-panel">
+  <section class="stats-panel" id="stats-panel" hidden>
    <div class="stats-title"><span>ESTADÍSTICAS DEL PARTIDO</span><i>MATIX DATA</i></div>
    <div class="stats-grid">
     <div class="stat"><b id="home-goals">0</b><span>GOLES</span><b id="away-goals">0</b></div>
@@ -23,6 +23,7 @@ root.innerHTML=`
     <div class="stat"><b id="home-events">0</b><span>EVENTOS</span><b id="away-events">0</b></div>
    </div>
   </section>
+  <section class="events-panel" id="events-panel" hidden><div class="events-title">EVENTOS DEL PARTIDO</div><div class="events-list" id="events-list"></div></section>
   <div class="connection" id="connection"><i></i> ESPERANDO PANEL DE CONTROL</div>
  </div>`;
 const $=id=>document.getElementById(id);
@@ -35,7 +36,10 @@ function applyMatch(m){
  $("clock").textContent=fmt(m.seconds);
  $("period").textContent=m.period===1?"1T":m.period===2?"2T":String(m.period)+"P";
  $("state").textContent=m.running?"EN VIVO":"PAUSA";
+ $("stats-panel").hidden=!m.showStats;
+ $("events-panel").hidden=!m.showEvents;
  const events=Array.isArray(m.events)?m.events:[];
+ $("events-list").innerHTML=events.length?events.slice(0,5).map(e=>"<div class=\"broadcast-event\"><b>"+String(e.kind||"EVENTO")+"</b><span>"+String(e.team||"")+" · "+String(e.detail||"")+"</span><time>"+String(e.minute||"")+"'</time></div>").join(""):"<div class=\"broadcast-event\">SIN EVENTOS REGISTRADOS</div>";
  const local=events.filter(e=>e.team==="LOCAL"),away=events.filter(e=>e.team==="VISITANTE");
  $("home-goals").textContent=String(m.hs??0);$("away-goals").textContent=String(m.as??0);
  $("home-cards").textContent=String(local.filter(e=>e.kind==="AMARILLA"||e.kind==="ROJA").length);
